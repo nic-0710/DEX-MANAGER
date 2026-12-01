@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id INTEGER REFERENCES users(id),
   csrf TEXT NOT NULL,
   lang TEXT,
+  flash TEXT,
   created_at TEXT NOT NULL,
   last_seen TEXT NOT NULL
 );
