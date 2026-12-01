@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sessionMiddleware, csrfMiddleware, authRoutes } from "./auth.js";
 import { notFoundPage, errorPage } from "./views/layout.js";
+import { notifyTransition, unreadMiddleware, notificationRoutes } from "./notify.js";
+import { setAfterTransition } from "./workflow.js";
 
 const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
 
@@ -17,6 +19,7 @@ export function createApp({ db, storage, config = {} }) {
   const cfg = { maxUploadBytes: 100 * 1024 * 1024, sessionIdleHours: 8, tmpDir: join(tmpdir(), "cadwf-uploads"), ...config };
   mkdirSync(cfg.tmpDir, { recursive: true });
   const ctx = { db, storage, config: cfg };
+  setAfterTransition(db, (_db, plan, action, actor, opts) => notifyTransition(ctx, plan, action, actor, opts));
 
   const app = express();
   app.disable("x-powered-by");
@@ -33,8 +36,10 @@ export function createApp({ db, storage, config = {} }) {
   app.use(express.urlencoded({ extended: false, limit: "1mb" }));
   app.use(sessionMiddleware(ctx));
   app.use(csrfMiddleware);
+  app.use(unreadMiddleware(ctx));
 
   app.use(authRoutes(ctx));
+  app.use(notificationRoutes(ctx));
 
   app.use((req, res) => notFoundPage(req, res));
   // eslint-disable-next-line no-unused-vars

@@ -25,9 +25,10 @@ export const canPerform = (plan, user, action) => {
 
 export const availableActions = (plan, user) => Object.keys(RULES).filter(a => canPerform(plan, user, a));
 
-// Set by notify.js so the workflow doesn't depend on it directly.
-const hooks = { afterTransition: null };
-export const setAfterTransition = fn => { hooks.afterTransition = fn; };
+// Set per database by createApp (notifications), so the workflow doesn't depend on notify.js.
+const hooks = new WeakMap();
+export const setAfterTransition = (db, fn) => { hooks.set(db, fn); };
+const after = (db, ...args) => { const fn = hooks.get(db); if (fn) fn(db, ...args); };
 
 /**
  * Moves a plan one step. Throws WorkflowError(code):
@@ -65,7 +66,7 @@ export function perform(db, plan, user, action, { comment = "", expectedStatus =
     return getPlan(db, cur.id);
   });
 
-  if (hooks.afterTransition) hooks.afterTransition(db, updated, action, user);
+  after(db, updated, action, user);
   return updated;
 }
 
@@ -83,6 +84,6 @@ export function reassign(db, plan, admin, { encoderId, checkerId }) {
     db.prepare("UPDATE plans SET encoder_id = ?, checker_id = ? WHERE id = ?").run(newEnc, newChk, plan.id);
     addHistory(db, { planId: plan.id, actorId: admin.id, action: "reassign" });
   });
-  if (hooks.afterTransition) hooks.afterTransition(db, getPlan(db, plan.id), "reassign", admin, { recipients: changed });
+  after(db, getPlan(db, plan.id), "reassign", admin, { recipients: changed });
   return changed;
 }

@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
   display_name TEXT NOT NULL,
+  email TEXT,
   roles TEXT NOT NULL,
   language TEXT NOT NULL DEFAULT 'en',
   timezone TEXT NOT NULL DEFAULT 'Asia/Manila',
