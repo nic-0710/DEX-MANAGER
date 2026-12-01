@@ -122,7 +122,7 @@ export function authRoutes({ db }) {
       db.prepare("INSERT INTO login_attempts (username, created_at) VALUES (?, ?)").run(username, nowIso());
       return loginPage(req, res, { status: 401, error: "error.bad_login", username });
     }
-    db.prepare("DELETE FROM login_attempts WHERE username = ?").run(username);
+    db.prepare("DELETE FROM login_attempts WHERE username = ? OR created_at < ?").run(username, since);
     db.prepare("DELETE FROM sessions WHERE id = ?").run(req.session.id);
     req.setSession(newSession(db, user.id));
     res.redirect(303, "/");

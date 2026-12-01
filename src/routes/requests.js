@@ -47,7 +47,7 @@ function requestForm(req, { values = {}, error = null, action, submitLabel, titl
   <form method="post" action="${action}" enctype="multipart/form-data" class="stack">
     ${csrfField(req)}
     <div class="panel"><div class="grid2">
-      <label class="f">${t("ui.project_name")} <span class="req" aria-hidden="true">*</span>
+      <label class="f"><span>${t("ui.project_name")} <span class="req" aria-hidden="true">*</span></span>
         <input type="text" name="project_name" id="project_name" required maxlength="200" value="${v.projectName || ""}"></label>
       <label class="f">${t("ui.requested_due")}<input type="date" name="due_date" id="due_date" value="${v.dueDate || ""}"></label>
     </div>

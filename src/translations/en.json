@@ -175,5 +175,6 @@
   "spec.choice.none": "None",
   "spec.choice.with": "With",
   "spec.choice.without": "Without",
-  "ui.confirm_cancel": "Cancel this plan? It cannot be reopened."
+  "ui.confirm_cancel": "Cancel this plan? It cannot be reopened.",
+  "ui.email": "Email (for notifications, optional)"
 }

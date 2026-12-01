@@ -72,7 +72,7 @@ export function adminRoutes({ db }) {
           ${u ? html`<label class="f">${t("ui.username")}<input type="text" value="${u.username}" disabled></label>`
               : html`<label class="f">${t("ui.username")}<input type="text" name="username" id="username" required maxlength="60" value="${v.username || ""}"></label>`}
           <label class="f">${t("ui.display_name")}<input type="text" name="display_name" id="display_name" required maxlength="100" value="${v.display_name || ""}"></label>
-          <label class="f">Email<input type="text" name="email" id="email" maxlength="200" inputmode="email" value="${v.email || ""}"></label>
+          <label class="f">${t("ui.email")}<input type="text" name="email" id="email" maxlength="200" inputmode="email" value="${v.email || ""}"></label>
           <label class="f">${t("ui.col_language")}<select name="language" id="language">${LANGS.map(l => html`<option value="${l}" ${v.language === l ? raw("selected") : ""}>${l === "ja" ? "日本語" : "English"}</option>`)}</select></label>
           <label class="f">${t("ui.col_timezone")}<select name="timezone" id="timezone">${TIMEZONES.map(z => html`<option value="${z}" ${v.timezone === z ? raw("selected") : ""}>${t(z === "Asia/Tokyo" ? "ui.tz_tokyo" : "ui.tz_manila")}</option>`)}</select></label>
           ${u ? "" : html`<label class="f">${t("ui.new_password")}<input type="password" name="password" id="password" required minlength="${MIN_PASSWORD}" autocomplete="new-password"></label>`}

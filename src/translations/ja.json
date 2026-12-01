@@ -176,5 +176,6 @@
   "spec.choice.none": "なし",
   "spec.choice.with": "あり",
   "spec.choice.without": "なし",
-  "ui.confirm_cancel": "この案件をキャンセルしますか?元に戻せません。"
+  "ui.confirm_cancel": "この案件をキャンセルしますか?元に戻せません。",
+  "ui.email": "メールアドレス(通知用・任意)"
 }
