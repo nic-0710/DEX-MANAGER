@@ -84,7 +84,12 @@ export function openDb(path) {
   return db;
 }
 
-export const nowIso = () => new Date().toISOString();
+// Strictly increasing timestamps, so "uploaded after the step started" never ties within one process.
+let lastMs = 0;
+export const nowIso = () => {
+  lastMs = Math.max(Date.now(), lastMs + 1);
+  return new Date(lastMs).toISOString();
+};
 
 /** Run fn inside a transaction; rolls back on throw. */
 export function tx(db, fn) {
