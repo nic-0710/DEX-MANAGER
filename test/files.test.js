@@ -6,14 +6,8 @@ import { join } from "node:path";
 import { validateUpload, FileRejected, contentDisposition } from "../src/files.js";
 import { LocalStorage, S3Storage } from "../src/storage.js";
 import { S3Client } from "@aws-sdk/client-s3";
+import { HEADS } from "./helpers.js";
 
-export const HEADS = {
-  pdf: Buffer.from("%PDF-1.7\n%âãÏÓ\n"),
-  png: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]),
-  jpg: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46]),
-  dwg: Buffer.concat([Buffer.from("AC1032"), Buffer.alloc(20)]),
-  dxf: Buffer.from("  0\r\nSECTION\r\n  2\r\nHEADER\r\n"),
-};
 const rejected = fn => { try { fn(); } catch (e) { return e instanceof FileRejected; } return false; };
 
 test("accepts each allowed type", () => {
