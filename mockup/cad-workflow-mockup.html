@@ -1,0 +1,608 @@
+<title>CAD Workflow Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app shell — top bar, role nav, one work column; tables scroll on their own at phone width. */
+:root {
+  --bg: #f3f6f9; --surface: #ffffff; --sunken: #eaeff4; --fg: #16202a; --muted: #5a6877; --line: #d3dbe3;
+  --accent: #1f6fb2; --accent-fg: #ffffff; --accent-soft: #dcebf7;
+  --warn: #a35f00; --warn-soft: #fbedd6; --bad: #b3261e; --bad-soft: #fbe3e1; --good: #2b7a45; --good-soft: #def0e3;
+  --violet: #6a48b0; --violet-soft: #ece5f8; --teal: #0f7a78; --teal-soft: #d9f1f0; --indigo: #3949a8; --indigo-soft: #e1e5f7;
+  --font: "IBM Plex Sans JP", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161c; --surface: #172029; --sunken: #121a22; --fg: #e2e8ee; --muted: #97a5b3; --line: #2c3946;
+  --accent: #6cb2ec; --accent-fg: #0d1620; --accent-soft: #1b3448;
+  --warn: #f0b25a; --warn-soft: #3a2c16; --bad: #f28b82; --bad-soft: #3d1c1a; --good: #6fcf8d; --good-soft: #183323;
+  --violet: #b9a2ef; --violet-soft: #2b2342; --teal: #5fd0cc; --teal-soft: #15302f; --indigo: #9aa8f0; --indigo-soft: #222a4a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #172029; --sunken: #121a22; --fg: #e2e8ee; --muted: #97a5b3; --line: #2c3946;
+  --accent: #6cb2ec; --accent-fg: #0d1620; --accent-soft: #1b3448;
+  --warn: #f0b25a; --warn-soft: #3a2c16; --bad: #f28b82; --bad-soft: #3d1c1a; --good: #6fcf8d; --good-soft: #183323;
+  --violet: #b9a2ef; --violet-soft: #2b2342; --teal: #5fd0cc; --teal-soft: #15302f; --indigo: #9aa8f0; --indigo-soft: #222a4a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14.5px; line-height: 1.55; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.banner { background: var(--warn-soft); color: var(--warn); font-size: 12.5px; text-align: center; padding-block: 6px; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 1180px; margin: 0 auto; padding-block: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.brand-mark { width: 22px; height: 22px; border: 2px solid var(--accent); border-radius: 4px; position: relative; }
+.brand-mark::after { content: ""; position: absolute; inset: 4px 4px auto auto; width: 8px; height: 8px; background: var(--accent); }
+.who { font-size: 13px; color: var(--muted); text-align: right; line-height: 1.3; }
+.who b { color: var(--fg); font-weight: 500; display: block; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.icon-btn { position: relative; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.badge { position: absolute; top: -6px; right: -6px; background: var(--bad); color: #fff; font-size: 11px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; font-family: var(--mono); }
+.nav { max-width: 1180px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; }
+.nav button { border: 0; background: transparent; padding: 10px 12px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.nav button[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 500; }
+main { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px; display: grid; gap: 20px; }
+h1 { font-size: 22px; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0; font-weight: 600; }
+h3 { font-size: 14px; margin: 0; font-weight: 600; color: var(--muted); }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.spacer { margin-left: auto; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.danger { color: var(--bad); }
+.btn.warn { color: var(--warn); border-color: var(--warn); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flash { padding: 10px 14px; border-radius: 8px; background: var(--good-soft); color: var(--good); }
+.flash.err { background: var(--bad-soft); color: var(--bad); }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.s-submitted { background: var(--accent-soft); color: var(--accent); }
+.s-returned { background: var(--warn-soft); color: var(--warn); }
+.s-encoding { background: var(--violet-soft); color: var(--violet); }
+.s-checking { background: var(--teal-soft); color: var(--teal); }
+.s-sent_japan { background: var(--indigo-soft); color: var(--indigo); }
+.s-completed { background: var(--good-soft); color: var(--good); }
+.s-cancelled { background: var(--sunken); color: var(--muted); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; display: grid; gap: 6px; }
+.tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tile .n { font-size: 26px; font-weight: 600; font-family: var(--mono); line-height: 1; }
+
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .03em; white-space: nowrap; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: var(--sunken); }
+tr.overdue td:first-child { box-shadow: inset 3px 0 0 var(--bad); }
+.od { color: var(--bad); font-weight: 500; font-size: 12px; }
+
+.queue { display: grid; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; cursor: pointer; text-align: left; width: 100%; }
+.card:hover { border-color: var(--accent); }
+.card .meta { color: var(--muted); font-size: 13px; }
+
+.detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .detail { grid-template-columns: 1fr; } }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.spec-site { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+.chip.off { color: var(--muted); text-decoration: line-through; opacity: .7; }
+.files { display: grid; gap: 14px; }
+.file { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
+.ext { font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 4px; background: var(--sunken); text-transform: uppercase; min-width: 42px; text-align: center; }
+.fname { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { position: relative; padding: 0 0 14px 18px; border-left: 2px solid var(--line); margin-left: 5px; }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.timeline li:last-child { border-left-color: transparent; }
+.timeline .c { background: var(--sunken); border-radius: 6px; padding: 6px 10px; margin-top: 4px; font-size: 13.5px; white-space: pre-wrap; }
+
+form.stack, .stack { display: grid; gap: 14px; }
+label.f { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+input[type=text], input[type=date], input[type=password], select, textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 7px 10px; width: 100%; min-width: 0; }
+textarea { min-height: 70px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.site-row { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center; }
+@media (max-width: 520px) { .site-row { grid-template-columns: 1fr; } }
+.check { display: flex; gap: 8px; align-items: center; color: var(--fg); font-size: 14px; }
+.drop { border: 1.5px dashed var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 6px; }
+.hint { font-size: 12.5px; color: var(--muted); }
+.req { color: var(--bad); }
+
+.login { max-width: 440px; margin: 48px auto; }
+.demo-list { display: grid; gap: 8px; }
+.demo { display: flex; justify-content: space-between; gap: 10px; align-items: center; width: 100%; text-align: left; }
+.demo small { color: var(--muted); }
+
+.drawer { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 64px); right: max(16px, env(safe-area-inset-right, 0px)); width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 14px; display: grid; gap: 8px; z-index: 20; }
+.notif { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+.notif.unread { background: var(--accent-soft); }
+.notif .when { font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .btn, .card, .tile { transition: border-color .15s, background .15s; } }
+</style>
+
+<div id="app"></div>
+
+<script>
+const T = {
+en: {
+  app:"CAD Workflow", sample:"Mockup with sample data. Nothing is saved, and files are not really uploaded.",
+  signin:"Sign in", username:"Username", password:"Password", demo_intro:"This mockup is for reviewing screens. Pick a demo account to sign in. No password needed.", demo:"Demo accounts",
+  logout:"Sign out", notifications:"Notifications", no_notifs:"No notifications yet.", mark_read:"Mark all read",
+  nav_myreq:"My requests", nav_new:"New request", nav_work:"My work", nav_board:"Progress board", nav_users:"Users",
+  role_requestor:"Requestor", role_admin:"Admin", role_encoder:"Encoder", role_checker:"Checker", role_japan_checker:"Japan Checker",
+  st_submitted:"Submitted", st_returned:"Returned to requestor", st_encoding:"Encoding", st_checking:"Checking", st_sent_japan:"Sent to Japan", st_completed:"Completed", st_cancelled:"Cancelled",
+  ac_create:"Request submitted", ac_accept:"Accept & assign", ac_return:"Return to requestor", ac_resubmit:"Resubmit", ac_submit:"Submit to checker", ac_revise:"Send back to encoder", ac_send_japan:"Send to Japan", ac_complete:"Mark completed", ac_japan_revise:"Send back to checker", ac_cancel:"Cancel plan", ac_reassign:"Reassign", ac_upload:"Uploaded",
+  col_plan:"No.", col_project:"Project", col_status:"Status", col_owner:"With", col_days:"Days at step", col_due:"Due", col_requestor:"Requestor", col_updated:"Last change",
+  overdue:"Overdue", all:"All", filter_person:"Person", plans_total:"{n} plans",
+  specs:"Request specs", site:"Site Plan", floor:"Floor Plan", files:"Files", history:"History", actions:"Actions", details:"Details",
+  stage_request:"Request attachments", stage_encoded:"Encoded plan", stage_finished:"Finished plan",
+  upload:"Upload file", upload_hint:"DXF, DWG, PNG, JPG or PDF, up to 100 MB", bad_type:"\"{f}\" can't be uploaded. Use DXF, DWG, PNG, JPG or PDF.", too_big:"\"{f}\" is over 100 MB.",
+  comment:"Revision notes", comment_req:"Write the revision notes first.", file_req_encoded:"Upload the encoded plan first.", file_req_finished:"Upload the finished plan first.", assign_req:"Choose an encoder and a checker.",
+  encoder:"Encoder", checker:"Checker", requestor:"Requestor", due:"Due date", created_at:"Created",
+  project_name:"Project name / number", due_date:"Requested due date", general_notes:"Notes", attachments:"Attachments", submit_request:"Submit request", name_req:"Enter the project name.",
+  site_triangle:"Triangle", site_coordinates:"Coordinates", site_sketch:"Sketch", site_gl_height:"GL Height", site_road_height:"Road Height",
+  fl_foundation:"Foundation", fl_fukakiso_height:"Fukakiso Height", fl_offset_150:"150 offset", fl_texture:"Texture", fl_porch:"Porch", fl_outside_equipment:"Outside Equipment", fl_roof_solar:"Roof Solar", fl_notes:"Notes (additional information)",
+  ch_as_is:"Use as-is data", ch_provided_specs:"Provided data specifications", ch_follow_request:"Follow request", ch_classification:"Classification", ch_none:"None", ch_with:"With", ch_without:"Without",
+  note_ph:"Value or note", q_encoder:"To encode", q_checker:"To check", q_japan_checker:"To check (Japan)", queue_empty:"Nothing is waiting for you.", waiting:"{n} waiting",
+  add_user:"Add user", col_name:"Name", col_roles:"Roles", col_lang:"Language", col_tz:"Time zone", col_active:"Active", reset_pw:"Reset password", save:"Save", close:"Close", yes:"Yes", no:"No",
+  back:"Back", created:"Request submitted as plan #{id}.", done:"{a}: done.", download:"Download", mock_dl:"Mockup: files aren't stored, so there's nothing to download.",
+  select:"Choose…", tz_manila:"Manila", tz_tokyo:"Tokyo", lang_en:"English", lang_ja:"日本語", pw_msg:"Mockup: Admin would set a new password for {n} here.", user_added:"User {n} added.",
+  by:"by", v:"v{n}", no_files:"No files yet.", available_none:"No actions for you at this step.", not_found:"You don't have access to this plan.", ja_note:"Japanese wording is a draft for the Japan team to confirm."
+},
+ja: {
+  app:"CAD ワークフロー", sample:"サンプルデータのモックアップです。保存されず、ファイルも実際にはアップロードされません。",
+  signin:"ログイン", username:"ユーザー名", password:"パスワード", demo_intro:"画面確認用のモックアップです。デモアカウントを選ぶとログインできます(パスワード不要)。", demo:"デモアカウント",
+  logout:"ログアウト", notifications:"通知", no_notifs:"通知はまだありません。", mark_read:"すべて既読にする",
+  nav_myreq:"自分の依頼", nav_new:"新規依頼", nav_work:"担当作業", nav_board:"進捗ボード", nav_users:"ユーザー",
+  role_requestor:"依頼者", role_admin:"管理者", role_encoder:"エンコーダー", role_checker:"チェッカー", role_japan_checker:"日本チェッカー",
+  st_submitted:"受付待ち", st_returned:"依頼者へ差し戻し", st_encoding:"作図中", st_checking:"チェック中", st_sent_japan:"日本へ送付済み", st_completed:"完了", st_cancelled:"キャンセル",
+  ac_create:"依頼を登録", ac_accept:"受付・担当割当", ac_return:"依頼者へ差し戻す", ac_resubmit:"再提出", ac_submit:"チェッカーへ提出", ac_revise:"エンコーダーへ差し戻す", ac_send_japan:"日本へ送付", ac_complete:"完了にする", ac_japan_revise:"チェッカーへ差し戻す", ac_cancel:"キャンセルする", ac_reassign:"担当変更", ac_upload:"アップロード",
+  col_plan:"番号", col_project:"物件名", col_status:"ステータス", col_owner:"担当", col_days:"滞留日数", col_due:"希望納期", col_requestor:"依頼者", col_updated:"最終更新",
+  overdue:"納期超過", all:"すべて", filter_person:"担当者", plans_total:"{n}件",
+  specs:"依頼内容", site:"配置図", floor:"平面図", files:"ファイル", history:"履歴", actions:"操作", details:"詳細",
+  stage_request:"依頼添付ファイル", stage_encoded:"作図データ", stage_finished:"完成データ",
+  upload:"ファイルをアップロード", upload_hint:"DXF・DWG・PNG・JPG・PDF(100MBまで)", bad_type:"「{f}」はアップロードできません。DXF・DWG・PNG・JPG・PDFを使用してください。", too_big:"「{f}」は100MBを超えています。",
+  comment:"修正内容", comment_req:"修正内容を入力してください。", file_req_encoded:"先に作図データをアップロードしてください。", file_req_finished:"先に完成データをアップロードしてください。", assign_req:"エンコーダーとチェッカーを選択してください。",
+  encoder:"エンコーダー", checker:"チェッカー", requestor:"依頼者", due:"希望納期", created_at:"登録日",
+  project_name:"物件名・番号", due_date:"希望納期", general_notes:"備考", attachments:"添付ファイル", submit_request:"依頼を送信", name_req:"物件名を入力してください。",
+  site_triangle:"三斜", site_coordinates:"座標", site_sketch:"スケッチ", site_gl_height:"GL高さ", site_road_height:"道路高さ",
+  fl_foundation:"基礎", fl_fukakiso_height:"深基礎高さ", fl_offset_150:"150オフセット", fl_texture:"テクスチャ", fl_porch:"ポーチ", fl_outside_equipment:"屋外設備", fl_roof_solar:"屋根太陽光", fl_notes:"備考(追加情報)",
+  ch_as_is:"既存データのまま使用", ch_provided_specs:"支給データ仕様", ch_follow_request:"依頼どおり", ch_classification:"分類", ch_none:"なし", ch_with:"あり", ch_without:"なし",
+  note_ph:"値・メモ", q_encoder:"作図待ち", q_checker:"チェック待ち", q_japan_checker:"日本チェック待ち", queue_empty:"対応待ちの作業はありません。", waiting:"{n}件 対応待ち",
+  add_user:"ユーザーを追加", col_name:"氏名", col_roles:"役割", col_lang:"言語", col_tz:"タイムゾーン", col_active:"有効", reset_pw:"パスワード再設定", save:"保存", close:"閉じる", yes:"はい", no:"いいえ",
+  back:"戻る", created:"依頼を登録しました(#{id})。", done:"{a}:完了しました。", download:"ダウンロード", mock_dl:"モックアップのため、ファイルは保存されていません。",
+  select:"選択してください", tz_manila:"マニラ", tz_tokyo:"東京", lang_en:"English", lang_ja:"日本語", pw_msg:"モックアップ:ここで管理者が{n}さんの新しいパスワードを設定します。", user_added:"{n}さんを追加しました。",
+  by:"", v:"v{n}", no_files:"ファイルはまだありません。", available_none:"この段階で可能な操作はありません。", not_found:"この案件を表示する権限がありません。", ja_note:"日本語の表記は仮です。日本チームの確認が必要です。"
+}};
+
+const SITE = ["triangle","coordinates","sketch","gl_height","road_height"];
+const FLOOR = [
+  ["foundation",["as_is","provided_specs"]],["fukakiso_height",["as_is","provided_specs"]],["offset_150",["as_is","provided_specs"]],
+  ["texture",["follow_request","classification","none"]],["porch",["follow_request"]],["outside_equipment",["follow_request"]],["roof_solar",["with","without"]]
+];
+const STATUSES = ["submitted","returned","encoding","checking","sent_japan","completed","cancelled"];
+const ROLES = ["requestor","admin","encoder","checker","japan_checker"];
+const OK_EXT = ["dxf","dwg","png","jpg","jpeg","pdf"];
+
+const NOW = Date.now(), H = 36e5, D = 864e5;
+const ago = (d, h = 0) => new Date(NOW - d * D - h * H);
+
+const users = [
+  {id:1, name:"Ana Reyes", username:"ana.reyes", roles:["requestor"], lang:"en", tz:"Asia/Manila", active:true},
+  {id:2, name:"Mark Santos", username:"mark.santos", roles:["admin","checker"], lang:"en", tz:"Asia/Manila", active:true},
+  {id:3, name:"Joy Cruz", username:"joy.cruz", roles:["encoder"], lang:"en", tz:"Asia/Manila", active:true},
+  {id:4, name:"Leo Garcia", username:"leo.garcia", roles:["encoder"], lang:"en", tz:"Asia/Manila", active:true},
+  {id:5, name:"Rica Lim", username:"rica.lim", roles:["checker"], lang:"en", tz:"Asia/Manila", active:true},
+  {id:6, name:"Kenji Sato", username:"kenji.sato", roles:["japan_checker"], lang:"ja", tz:"Asia/Tokyo", active:true},
+];
+const spec = (site, floor, notes = "") => ({ site, floor: Object.assign({foundation:"as_is", fukakiso_height:"as_is", offset_150:"provided_specs", texture:"follow_request", porch:"follow_request", outside_equipment:"follow_request", roof_solar:"without", notes:""}, floor), notes });
+const F = (name, stage, v, by, at, size) => ({name, stage, v, by, at, size});
+const Hx = (a, by, at, c = "") => ({a, by, at, c});
+
+let plans = [
+  {id:101, project:"Lot 12 Residence", due:"2026-11-28", status:"encoding", requestor:1, encoder:3, checker:5, sentJapan:false, changed:ago(1,3), created:ago(3),
+    specs: spec({triangle:{on:true,note:""}, coordinates:{on:true,note:"JGD2011 zone IX"}, gl_height:{on:true,note:"GL +250"}}, {texture:"classification", roof_solar:"with"}, "Porch faces south."),
+    files:[F("site_sketch.pdf","request",1,1,ago(3)), F("coordinates.dxf","request",1,1,ago(3))],
+    hist:[Hx("create",1,ago(3)), Hx("accept",2,ago(1,3))]},
+  {id:102, project:"Hillside Duplex", due:"2026-12-02", status:"checking", requestor:1, encoder:4, checker:5, sentJapan:false, changed:ago(0,5), created:ago(6),
+    specs: spec({sketch:{on:true,note:""}, road_height:{on:true,note:"Road +120"}}, {foundation:"provided_specs", texture:"none"}),
+    files:[F("hillside_sketch.png","request",1,1,ago(6)), F("hillside_duplex.dwg","encoded",1,4,ago(2)), F("hillside_duplex.dwg","encoded",2,4,ago(0,5))],
+    hist:[Hx("create",1,ago(6)), Hx("accept",2,ago(5)), Hx("submit",4,ago(2)), Hx("revise",5,ago(1),"Fukakiso height on the north side is 300, not 250."), Hx("submit",4,ago(0,5))]},
+  {id:103, project:"Riverside House", due:"2026-11-27", status:"sent_japan", requestor:1, encoder:3, checker:2, sentJapan:true, changed:ago(0,20), created:ago(8),
+    specs: spec({triangle:{on:true,note:""}, gl_height:{on:true,note:""}}, {roof_solar:"with"}),
+    files:[F("riverside_triangle.pdf","request",1,1,ago(8)), F("riverside_house.dwg","encoded",1,3,ago(3)), F("riverside_house_final.dwg","finished",1,2,ago(0,20)), F("riverside_house_final.pdf","finished",1,2,ago(0,20))],
+    hist:[Hx("create",1,ago(8)), Hx("accept",2,ago(7)), Hx("submit",3,ago(3)), Hx("send_japan",2,ago(0,20))]},
+  {id:104, project:"Maple Court A", due:"2026-12-05", status:"submitted", requestor:1, encoder:null, checker:null, sentJapan:false, changed:ago(0,2), created:ago(0,2),
+    specs: spec({coordinates:{on:true,note:""}, sketch:{on:true,note:""}}, {texture:"follow_request"}),
+    files:[F("maple_court_coords.dxf","request",1,1,ago(0,2))], hist:[Hx("create",1,ago(0,2))]},
+  {id:105, project:"Station Road Home", due:"2026-11-20", status:"completed", requestor:1, encoder:4, checker:5, sentJapan:true, changed:ago(4), created:ago(14),
+    specs: spec({triangle:{on:true,note:""}}, {}),
+    files:[F("station_road.pdf","request",1,1,ago(14)), F("station_road_final.dwg","finished",1,5,ago(6))],
+    hist:[Hx("create",1,ago(14)), Hx("accept",2,ago(13)), Hx("submit",4,ago(9)), Hx("send_japan",5,ago(6)), Hx("complete",6,ago(4))]},
+  {id:106, project:"Lot 7 Annex", due:"2026-11-21", status:"encoding", requestor:1, encoder:4, checker:2, sentJapan:true, changed:ago(2), created:ago(12),
+    specs: spec({sketch:{on:true,note:""}, road_height:{on:true,note:""}}, {porch:"follow_request"}),
+    files:[F("annex_sketch.jpg","request",1,1,ago(12)), F("lot7_annex.dwg","encoded",1,4,ago(7)), F("lot7_annex_final.dwg","finished",1,2,ago(4))],
+    hist:[Hx("create",1,ago(12)), Hx("accept",2,ago(11)), Hx("submit",4,ago(7)), Hx("send_japan",2,ago(4)), Hx("japan_revise",6,ago(3),"ポーチの位置が依頼図と異なります。修正してください。"), Hx("revise",2,ago(2),"Move the porch per the Japan note.")]},
+  {id:107, project:"Cedar Lane Lot 3", due:"2026-12-10", status:"returned", requestor:1, encoder:null, checker:null, sentJapan:false, changed:ago(1), created:ago(2),
+    specs: spec({}, {}), files:[], hist:[Hx("create",1,ago(2)), Hx("return",2,ago(1),"Site Plan items are missing. Please add the triangle or coordinates.")]},
+];
+let notifs = [
+  {to:3, id:101, a:"accept", at:ago(1,3), read:false}, {to:5, id:102, a:"submit", at:ago(0,5), read:false},
+  {to:6, id:103, a:"send_japan", at:ago(0,20), read:false}, {to:2, id:104, a:"create", at:ago(0,2), read:false},
+  {to:1, id:107, a:"return", at:ago(1), read:false}, {to:4, id:106, a:"revise", at:ago(2), read:true},
+];
+let seq = 108;
+const S = { lang:"en", me:null, view:"login", plan:null, flash:null, filter:{status:"", person:""}, drawer:false, addUser:false };
+
+const t = (k, p = {}) => { let s = T[S.lang][k] ?? T.en[k] ?? k; for (const [a, b] of Object.entries(p)) s = s.split("{" + a + "}").join(b); return s; };
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const U = id => users.find(u => u.id === id);
+const uname = id => id ? esc(U(id)?.name ?? "—") : "—";
+const has = (u, r) => u.roles.includes(r);
+const tz = () => S.me?.tz || "Asia/Manila";
+const fmt = d => new Intl.DateTimeFormat("sv-SE", {timeZone: tz(), year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}).format(d);
+const today = () => new Intl.DateTimeFormat("sv-SE", {timeZone: tz()}).format(new Date());
+const pill = s => `<span class="pill s-${s}">${t("st_" + s)}</span>`;
+const days = p => Math.floor((Date.now() - p.changed) / D);
+const isOver = p => p.due && p.due < today() && !["completed","cancelled"].includes(p.status);
+const ext = n => (n.split(".").pop() || "").toLowerCase();
+
+const RULES = {
+  accept:{from:"submitted", to:"encoding", who:() => false},
+  return:{from:"submitted", to:"returned", who:() => false, comment:true},
+  resubmit:{from:"returned", to:"submitted", who:(p, u) => p.requestor === u.id},
+  submit:{from:"encoding", to:"checking", who:(p, u) => p.encoder === u.id, file:"encoded"},
+  revise:{from:"checking", to:"encoding", who:(p, u) => p.checker === u.id, comment:true},
+  send_japan:{from:"checking", to:"sent_japan", who:(p, u) => p.checker === u.id, file:"finished"},
+  complete:{from:"sent_japan", to:"completed", who:(p, u) => has(u, "japan_checker")},
+  japan_revise:{from:"sent_japan", to:"checking", who:(p, u) => has(u, "japan_checker"), comment:true},
+  cancel:{from:"*", to:"cancelled", who:() => false},
+};
+const available = (p, u) => Object.keys(RULES).filter(a => {
+  const r = RULES[a];
+  const fromOk = r.from === "*" ? !["completed","cancelled"].includes(p.status) : r.from === p.status;
+  return fromOk && (has(u, "admin") || r.who(p, u));
+});
+const canView = (p, u) => has(u, "admin") || p.requestor === u.id || p.encoder === u.id || p.checker === u.id || (has(u, "japan_checker") && p.sentJapan);
+const owner = p => ({submitted: t("role_admin"), returned: uname(p.requestor), encoding: uname(p.encoder), checking: uname(p.checker), sent_japan: t("role_japan_checker")})[p.status] ?? "—";
+
+function notify(p, a, actor) {
+  const admins = users.filter(u => has(u, "admin")).map(u => u.id);
+  const japan = users.filter(u => has(u, "japan_checker")).map(u => u.id);
+  const map = {
+    create: admins, accept:[p.encoder, p.checker, p.requestor], return:[p.requestor], resubmit: admins, submit:[p.checker], revise:[p.encoder],
+    send_japan:[...japan, p.requestor], japan_revise:[p.checker, ...admins], complete:[p.requestor, p.encoder, p.checker, ...admins],
+    cancel:[p.requestor, p.encoder, p.checker], reassign:[p.encoder, p.checker],
+  };
+  [...new Set(map[a] || [])].filter(id => id && id !== actor).forEach(to => notifs.unshift({to, id:p.id, a, at:new Date(), read:false}));
+}
+
+function perform(p, a, comment, enc, chk) {
+  const r = RULES[a];
+  if (r.comment && !comment.trim()) return t("comment_req");
+  if (a === "accept" && (!enc || !chk)) return t("assign_req");
+  if (r.file && !p.files.some(f => f.stage === r.file && f.at > p.changed)) return t("file_req_" + r.file);
+  if (a === "accept") { p.encoder = enc; p.checker = chk; }
+  if (a === "send_japan") p.sentJapan = true;
+  p.status = r.to; p.changed = new Date();
+  p.hist.push(Hx(a, S.me.id, new Date(), comment.trim()));
+  notify(p, a, S.me.id);
+  return null;
+}
+
+function go(view, plan = null) { S.view = view; S.plan = plan; S.drawer = false; S.addUser = false; render(); window.scrollTo(0, 0); }
+function flash(msg, err = false) { S.flash = {msg, err}; }
+
+function home() {
+  const u = S.me;
+  if (has(u, "admin")) return "board";
+  if (has(u, "encoder") || has(u, "checker") || has(u, "japan_checker")) return "work";
+  return "myreq";
+}
+
+function render() {
+  const app = document.getElementById("app");
+  document.documentElement.lang = S.lang;
+  document.title = t("app");
+  const banner = `<div class="banner pad">${t("sample")}</div>`;
+  if (!S.me) { app.innerHTML = banner + topbar() + `<main class="pad">${viewLogin()}</main>`; return; }
+  let body = "";
+  if (S.view === "board") body = viewBoard();
+  else if (S.view === "users") body = viewUsers();
+  else if (S.view === "work") body = viewWork();
+  else if (S.view === "myreq") body = viewMyReq();
+  else if (S.view === "new") body = viewNew();
+  else if (S.view === "plan") body = viewPlan();
+  const fl = S.flash ? `<div class="flash ${S.flash.err ? "err" : ""}" role="status">${esc(S.flash.msg)}</div>` : "";
+  S.flash = null;
+  app.innerHTML = banner + topbar() + navbar() + `<main class="pad">${fl}${body}</main>` + (S.drawer ? drawer() : "");
+}
+
+function topbar() {
+  const me = S.me;
+  const mine = me ? notifs.filter(n => n.to === me.id) : [];
+  const unread = mine.filter(n => !n.read).length;
+  return `<div class="topbar pad"><div class="topbar-in">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>${t("app")}</div>
+    <div class="seg" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button><button data-lang="ja" aria-pressed="${S.lang === "ja"}">日本語</button>
+    </div>
+    ${me ? `<button class="icon-btn" data-go="drawer" aria-label="${t("notifications")}">🔔${unread ? `<span class="badge">${unread}</span>` : ""}</button>
+    <div class="who"><b>${esc(me.name)}</b>${me.roles.map(r => t("role_" + r)).join(" · ")}</div>
+    <button class="btn" data-go="logout">${t("logout")}</button>` : ""}
+  </div></div>`;
+}
+
+function navbar() {
+  const u = S.me, items = [];
+  if (has(u, "admin")) items.push(["board", t("nav_board")], ["users", t("nav_users")]);
+  if (has(u, "encoder") || has(u, "checker") || has(u, "japan_checker")) items.push(["work", t("nav_work")]);
+  if (has(u, "requestor") || has(u, "admin")) items.push(["myreq", t("nav_myreq")], ["new", t("nav_new")]);
+  const cur = S.view === "plan" ? null : S.view;
+  return `<div class="topbar pad" style="border-top:0"><nav class="nav">${items.map(([v, l]) => `<button data-go="${v}" ${cur === v ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></div>`;
+}
+
+function drawer() {
+  const mine = notifs.filter(n => n.to === S.me.id);
+  return `<div class="drawer" role="dialog" aria-label="${t("notifications")}">
+    <div class="row"><h2>${t("notifications")}</h2><button class="btn spacer" data-go="readall">${t("mark_read")}</button></div>
+    ${mine.length ? mine.map(n => { const p = plans.find(x => x.id === n.id);
+      return `<div class="notif ${n.read ? "" : "unread"}" data-open="${n.id}" tabindex="0">
+        <div><b>${t("ac_" + n.a)}</b> · <span class="mono">#${n.id}</span> ${esc(p?.project)}</div><div class="when mono">${fmt(n.at)}</div></div>`; }).join("")
+      : `<p class="muted">${t("no_notifs")}</p>`}
+  </div>`;
+}
+
+function viewLogin() {
+  return `<div class="login panel">
+    <h1>${t("signin")}</h1>
+    <label class="f">${t("username")}<input id="lg-user" type="text" autocomplete="off" placeholder="mark.santos"></label>
+    <label class="f">${t("password")}<input id="lg-pass" type="password" placeholder="••••••••••"></label>
+    <button class="btn primary" data-go="login-typed">${t("signin")}</button>
+    <p class="hint">${t("demo_intro")}</p>
+    <h3>${t("demo")}</h3>
+    <div class="demo-list">${users.map(u => `<button class="btn demo" data-login="${u.id}"><span>${esc(u.name)}</span><small>${u.roles.map(r => t("role_" + r)).join(" · ")} · ${u.lang.toUpperCase()}</small></button>`).join("")}</div>
+  </div>`;
+}
+
+function planTable(list, cols) {
+  if (!list.length) return `<p class="muted">${t("queue_empty")}</p>`;
+  return `<div class="tbl"><table><thead><tr>${cols.map(c => `<th>${t(c)}</th>`).join("")}</tr></thead><tbody>
+    ${list.map(p => `<tr class="click ${isOver(p) ? "overdue" : ""}" data-open="${p.id}" tabindex="0">${cols.map(c => {
+      if (c === "col_plan") return `<td class="mono">#${p.id}</td>`;
+      if (c === "col_project") return `<td>${esc(p.project)}</td>`;
+      if (c === "col_status") return `<td>${pill(p.status)}</td>`;
+      if (c === "col_owner") return `<td>${owner(p)}</td>`;
+      if (c === "col_days") return `<td class="mono">${["completed","cancelled"].includes(p.status) ? "—" : days(p)}</td>`;
+      if (c === "col_due") return `<td class="mono">${esc(p.due || "—")} ${isOver(p) ? `<span class="od">${t("overdue")}</span>` : ""}</td>`;
+      if (c === "col_requestor") return `<td>${uname(p.requestor)}</td>`;
+      if (c === "col_updated") return `<td class="mono">${fmt(p.changed)}</td>`;
+      return "<td></td>";
+    }).join("")}</tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+function viewBoard() {
+  const f = S.filter;
+  const counts = Object.fromEntries(STATUSES.map(s => [s, plans.filter(p => p.status === s).length]));
+  let list = plans.filter(p => (!f.status || p.status === f.status) && (!f.person || [p.requestor, p.encoder, p.checker].includes(+f.person)));
+  list = list.sort((a, b) => (isOver(b) - isOver(a)) || (a.due || "").localeCompare(b.due || ""));
+  return `<div class="row"><h1>${t("nav_board")}</h1><span class="muted spacer">${t("plans_total", {n: plans.length})}</span></div>
+    <div class="tiles">${STATUSES.map(s => `<button class="tile" data-fstatus="${s}" aria-pressed="${f.status === s}">${pill(s)}<span class="n">${counts[s]}</span></button>`).join("")}
+      <button class="tile" data-fstatus="overdue" aria-pressed="false"><span class="pill s-returned" style="color:var(--bad);background:var(--bad-soft)">${t("overdue")}</span><span class="n">${plans.filter(isOver).length}</span></button></div>
+    <div class="panel">
+      <div class="row">
+        <label class="f" style="min-width:180px">${t("col_status")}<select id="f-status"><option value="">${t("all")}</option>${STATUSES.map(s => `<option value="${s}" ${f.status === s ? "selected" : ""}>${t("st_" + s)}</option>`).join("")}</select></label>
+        <label class="f" style="min-width:180px">${t("filter_person")}<select id="f-person"><option value="">${t("all")}</option>${users.map(u => `<option value="${u.id}" ${+f.person === u.id ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select></label>
+      </div>
+      ${planTable(list, ["col_plan","col_project","col_status","col_owner","col_days","col_due","col_requestor"])}
+    </div>`;
+}
+
+function viewWork() {
+  const u = S.me, groups = [];
+  if (has(u, "encoder")) groups.push(["q_encoder", plans.filter(p => p.status === "encoding" && p.encoder === u.id)]);
+  if (has(u, "checker")) groups.push(["q_checker", plans.filter(p => p.status === "checking" && p.checker === u.id)]);
+  if (has(u, "japan_checker")) groups.push(["q_japan_checker", plans.filter(p => p.status === "sent_japan")]);
+  return `<h1>${t("nav_work")}</h1>` + groups.map(([k, list]) => `<section class="stack">
+    <div class="row"><h2>${t(k)}</h2><span class="muted">${t("waiting", {n: list.length})}</span></div>
+    ${list.length ? `<div class="queue">${list.map(p => `<button class="card" data-open="${p.id}">
+      <span><span class="mono muted">#${p.id}</span> <b>${esc(p.project)}</b></span>${pill(p.status)}
+      <span class="meta">${t("due")}: <span class="mono">${esc(p.due)}</span> ${isOver(p) ? `<span class="od">${t("overdue")}</span>` : ""} · ${t("col_days")}: <span class="mono">${days(p)}</span></span>
+      <span class="meta">${t("requestor")}: ${uname(p.requestor)}</span></button>`).join("")}</div>` : `<p class="muted">${t("queue_empty")}</p>`}
+  </section>`).join("");
+}
+
+function viewMyReq() {
+  const list = plans.filter(p => p.requestor === S.me.id || has(S.me, "admin"));
+  return `<div class="row"><h1>${t("nav_myreq")}</h1><button class="btn primary spacer" data-go="new">${t("nav_new")}</button></div>
+    <div class="panel">${planTable(list, ["col_plan","col_project","col_status","col_due","col_updated"])}</div>`;
+}
+
+function viewNew() {
+  return `<h1>${t("nav_new")}</h1>
+  <form id="new-form" class="stack" novalidate>
+    <div class="panel">
+      <div class="grid2">
+        <label class="f">${t("project_name")} <span class="req">*</span><input type="text" id="n-name" required></label>
+        <label class="f">${t("due_date")}<input type="date" id="n-due"></label>
+      </div>
+      <label class="f">${t("general_notes")}<textarea id="n-notes"></textarea></label>
+    </div>
+    <div class="panel"><h2>${t("site")}</h2>
+      ${SITE.map(k => `<div class="site-row"><label class="check"><input type="checkbox" id="s-${k}"> ${t("site_" + k)}</label><input type="text" id="sn-${k}" placeholder="${t("note_ph")}"></div>`).join("")}
+    </div>
+    <div class="panel"><h2>${t("floor")}</h2>
+      <div class="grid2">${FLOOR.map(([k, ch]) => `<label class="f">${t("fl_" + k)}<select id="fl-${k}">${ch.map(c => `<option value="${c}">${t("ch_" + c)}</option>`).join("")}</select></label>`).join("")}</div>
+      <label class="f">${t("fl_notes")}<textarea id="fl-notes"></textarea></label>
+    </div>
+    <div class="panel"><h2>${t("attachments")}</h2>
+      <div class="drop"><input type="file" id="n-files" multiple accept=".dxf,.dwg,.png,.jpg,.jpeg,.pdf"><span class="hint">${t("upload_hint")}</span></div>
+    </div>
+    <div class="row"><button class="btn primary" type="submit">${t("submit_request")}</button></div>
+  </form>`;
+}
+
+function viewPlan() {
+  const p = plans.find(x => x.id === S.plan);
+  if (!p || !canView(p, S.me)) return `<p class="flash err">${t("not_found")}</p>`;
+  const acts = available(p, S.me);
+  const sp = p.specs;
+  const stages = ["request","encoded","finished"];
+  const upStage = (p.status === "encoding" && (p.encoder === S.me.id || has(S.me, "admin"))) ? "encoded"
+    : (p.status === "checking" && (p.checker === S.me.id || has(S.me, "admin"))) ? "finished"
+    : (p.status === "returned" && p.requestor === S.me.id) ? "request" : null;
+  const needComment = acts.some(a => RULES[a].comment);
+  const isAdmin = has(S.me, "admin");
+  const encoders = users.filter(u => has(u, "encoder")), checkers = users.filter(u => has(u, "checker"));
+  const sel = (id, list, cur) => `<select id="${id}"><option value="">${t("select")}</option>${list.map(u => `<option value="${u.id}" ${cur === u.id ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>`;
+
+  return `<div class="row"><button class="btn" data-go="back">← ${t("back")}</button></div>
+  <div class="row"><h1><span class="mono muted">#${p.id}</span> ${esc(p.project)}</h1>${pill(p.status)}${isOver(p) ? `<span class="od">${t("overdue")}</span>` : ""}</div>
+  <div class="detail">
+    <div class="stack">
+      <div class="panel"><h2>${t("specs")}</h2>
+        <h3>${t("site")}</h3>
+        <div class="spec-site">${SITE.map(k => { const s = sp.site[k]; return `<span class="chip ${s?.on ? "" : "off"}">${t("site_" + k)}${s?.note ? `: ${esc(s.note)}` : ""}</span>`; }).join("")}</div>
+        <h3>${t("floor")}</h3>
+        <dl class="kv">${FLOOR.map(([k]) => `<dt>${t("fl_" + k)}</dt><dd>${t("ch_" + sp.floor[k])}</dd>`).join("")}
+          ${sp.floor.notes ? `<dt>${t("fl_notes")}</dt><dd>${esc(sp.floor.notes)}</dd>` : ""}
+          ${sp.notes ? `<dt>${t("general_notes")}</dt><dd>${esc(sp.notes)}</dd>` : ""}</dl>
+      </div>
+      <div class="panel"><h2>${t("files")}</h2>
+        <div class="files">${stages.map(st => { const fs = p.files.filter(f => f.stage === st).sort((a, b) => b.v - a.v);
+          return `<div><h3>${t("stage_" + st)}</h3>${fs.length ? fs.map(f => `<div class="file"><span class="ext">${esc(ext(f.name))}</span>
+            <span class="fname">${esc(f.name)}</span><span class="mono muted">${t("v", {n: f.v})}</span>
+            <span class="muted">${uname(f.by)} · <span class="mono">${fmt(f.at)}</span></span>
+            <button class="btn spacer" data-dl="1">${t("download")}</button></div>`).join("") : `<p class="hint">${t("no_files")}</p>`}</div>`; }).join("")}
+        </div>
+        ${upStage ? `<div class="drop"><label class="f">${t("upload")}: ${t("stage_" + upStage)}<input type="file" id="up-file" data-stage="${upStage}" multiple accept=".dxf,.dwg,.png,.jpg,.jpeg,.pdf"></label><span class="hint">${t("upload_hint")}</span></div>` : ""}
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel"><h2>${t("actions")}</h2>
+        ${acts.length ? `
+          ${acts.includes("accept") ? `<div class="grid2"><label class="f">${t("encoder")}${sel("a-enc", encoders, p.encoder)}</label><label class="f">${t("checker")}${sel("a-chk", checkers, p.checker)}</label></div>` : ""}
+          ${needComment ? `<label class="f">${t("comment")}<textarea id="a-comment"></textarea></label>` : ""}
+          <div class="row">${acts.map(a => `<button class="btn ${["complete","send_japan","submit","accept","resubmit"].includes(a) ? "primary" : a === "cancel" ? "danger" : "warn"}" data-act="${a}">${t("ac_" + a)}</button>`).join("")}</div>`
+        : `<p class="muted">${t("available_none")}</p>`}
+        ${isAdmin && !["completed","cancelled","submitted","returned"].includes(p.status) ? `<hr style="border:0;border-top:1px solid var(--line);width:100%">
+          <h3>${t("ac_reassign")}</h3><div class="grid2"><label class="f">${t("encoder")}${sel("r-enc", encoders, p.encoder)}</label><label class="f">${t("checker")}${sel("r-chk", checkers, p.checker)}</label></div>
+          <div class="row"><button class="btn" data-go="reassign">${t("ac_reassign")}</button></div>` : ""}
+      </div>
+      <div class="panel"><h2>${t("details")}</h2>
+        <dl class="kv"><dt>${t("requestor")}</dt><dd>${uname(p.requestor)}</dd><dt>${t("encoder")}</dt><dd>${uname(p.encoder)}</dd>
+          <dt>${t("checker")}</dt><dd>${uname(p.checker)}</dd><dt>${t("due")}</dt><dd class="mono">${esc(p.due || "—")}</dd><dt>${t("created_at")}</dt><dd class="mono">${fmt(p.created)}</dd></dl>
+      </div>
+      <div class="panel"><h2>${t("history")}</h2>
+        <ol class="timeline">${[...p.hist].reverse().map(h => `<li><b>${t("ac_" + h.a)}</b> <span class="muted">· ${uname(h.by)}</span><div class="hint mono">${fmt(h.at)}</div>${h.c ? `<div class="c">${esc(h.c)}</div>` : ""}</li>`).join("")}</ol>
+      </div>
+    </div>
+  </div>
+  ${S.lang === "ja" ? `<p class="hint">${t("ja_note")}</p>` : ""}`;
+}
+
+function viewUsers() {
+  return `<div class="row"><h1>${t("nav_users")}</h1><button class="btn primary spacer" data-go="adduser">${t("add_user")}</button></div>
+  ${S.addUser ? `<form id="user-form" class="panel">
+    <div class="grid2"><label class="f">${t("col_name")}<input type="text" id="u-name"></label><label class="f">${t("username")}<input type="text" id="u-user"></label>
+      <label class="f">${t("col_lang")}<select id="u-lang"><option value="en">English</option><option value="ja">日本語</option></select></label>
+      <label class="f">${t("col_tz")}<select id="u-tz"><option value="Asia/Manila">${t("tz_manila")}</option><option value="Asia/Tokyo">${t("tz_tokyo")}</option></select></label></div>
+    <div class="row">${ROLES.map(r => `<label class="check"><input type="checkbox" value="${r}" class="u-role"> ${t("role_" + r)}</label>`).join("")}</div>
+    <div class="row"><button class="btn primary" type="submit">${t("save")}</button><button class="btn" type="button" data-go="users">${t("close")}</button></div>
+  </form>` : ""}
+  <div class="panel"><div class="tbl"><table><thead><tr><th>${t("col_name")}</th><th>${t("username")}</th><th>${t("col_roles")}</th><th>${t("col_lang")}</th><th>${t("col_tz")}</th><th>${t("col_active")}</th><th></th></tr></thead>
+  <tbody>${users.map(u => `<tr><td>${esc(u.name)}</td><td class="mono">${esc(u.username)}</td><td>${u.roles.map(r => `<span class="chip">${t("role_" + r)}</span>`).join(" ")}</td>
+    <td>${u.lang === "ja" ? "日本語" : "English"}</td><td>${u.tz === "Asia/Tokyo" ? t("tz_tokyo") : t("tz_manila")}</td><td>${u.active ? t("yes") : t("no")}</td>
+    <td><button class="btn" data-pw="${u.id}">${t("reset_pw")}</button></td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-lang],[data-login],[data-open],[data-act],[data-fstatus],[data-dl],[data-pw]");
+  if (!el) { if (S.drawer && !e.target.closest(".drawer")) { S.drawer = false; render(); } return; }
+  const d = el.dataset;
+  if (d.lang) { S.lang = d.lang; if (S.me) S.me.lang = d.lang; render(); return; }
+  if (d.login) { S.me = U(+d.login); S.lang = S.me.lang; go(home()); return; }
+  if (d.open) { const n = notifs.find(x => x.to === S.me.id && x.id === +d.open && !x.read); if (n) n.read = true; go("plan", +d.open); return; }
+  if (d.fstatus) {
+    if (d.fstatus === "overdue") { S.filter = {status:"", person:""}; render(); document.querySelector("tr.overdue")?.scrollIntoView({block:"center"}); return; }
+    S.filter.status = S.filter.status === d.fstatus ? "" : d.fstatus;
+    render(); return;
+  }
+  if (d.dl) { flash(t("mock_dl")); render(); return; }
+  if (d.pw) { flash(t("pw_msg", {n: U(+d.pw).name})); render(); return; }
+  if (d.act) {
+    const p = plans.find(x => x.id === S.plan);
+    const err = perform(p, d.act, document.getElementById("a-comment")?.value || "", +document.getElementById("a-enc")?.value || null, +document.getElementById("a-chk")?.value || null);
+    if (err) flash(err, true); else flash(t("done", {a: t("ac_" + d.act)}));
+    render(); return;
+  }
+  const g = d.go;
+  if (g === "logout") { S.me = null; go("login"); }
+  else if (g === "login-typed") { const v = document.getElementById("lg-user").value.trim().toLowerCase(); const u = users.find(x => x.username === v) || users[1]; S.me = u; S.lang = u.lang; go(home()); }
+  else if (g === "drawer") { S.drawer = !S.drawer; render(); }
+  else if (g === "readall") { notifs.forEach(n => { if (n.to === S.me.id) n.read = true; }); S.drawer = true; render(); }
+  else if (g === "back") go(home() === "board" && S.view === "plan" ? "board" : home());
+  else if (g === "adduser") { S.addUser = true; render(); }
+  else if (g === "reassign") {
+    const p = plans.find(x => x.id === S.plan);
+    const enc = +document.getElementById("r-enc").value || p.encoder, chk = +document.getElementById("r-chk").value || p.checker;
+    if (enc !== p.encoder || chk !== p.checker) { p.encoder = enc; p.checker = chk; p.hist.push(Hx("reassign", S.me.id, new Date())); notify(p, "reassign", S.me.id); flash(t("done", {a: t("ac_reassign")})); }
+    render();
+  }
+  else go(g);
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-open],.notif[data-open]")) e.target.click(); });
+document.addEventListener("change", e => {
+  if (e.target.id === "f-status") { S.filter.status = e.target.value; render(); }
+  if (e.target.id === "f-person") { S.filter.person = e.target.value; render(); }
+  if (e.target.id === "up-file") {
+    const p = plans.find(x => x.id === S.plan), stage = e.target.dataset.stage;
+    for (const f of e.target.files) {
+      if (!OK_EXT.includes(ext(f.name))) { flash(t("bad_type", {f: f.name}), true); continue; }
+      if (f.size > 100 * 1024 * 1024) { flash(t("too_big", {f: f.name}), true); continue; }
+      const v = Math.max(0, ...p.files.filter(x => x.stage === stage && x.name === f.name).map(x => x.v)) + 1;
+      p.files.push(F(f.name, stage, v, S.me.id, new Date(), f.size));
+      p.hist.push(Hx("upload", S.me.id, new Date(), f.name));
+      if (!S.flash) flash(t("done", {a: t("ac_upload")}));
+    }
+    render();
+  }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "new-form") {
+    const name = document.getElementById("n-name").value.trim();
+    if (!name) { flash(t("name_req"), true); render(); return; }
+    const files = [...document.getElementById("n-files").files];
+    const bad = files.find(f => !OK_EXT.includes(ext(f.name)) || f.size > 100 * 1024 * 1024);
+    if (bad) { flash(OK_EXT.includes(ext(bad.name)) ? t("too_big", {f: bad.name}) : t("bad_type", {f: bad.name}), true); render(); return; }
+    const site = {}; SITE.forEach(k => { if (document.getElementById("s-" + k).checked) site[k] = {on:true, note: document.getElementById("sn-" + k).value}; });
+    const floor = {}; FLOOR.forEach(([k]) => floor[k] = document.getElementById("fl-" + k).value); floor.notes = document.getElementById("fl-notes").value;
+    const p = {id: seq++, project: name, due: document.getElementById("n-due").value || null, status:"submitted", requestor:S.me.id, encoder:null, checker:null, sentJapan:false,
+      changed:new Date(), created:new Date(), specs:{site, floor, notes: document.getElementById("n-notes").value}, files: files.map(f => F(f.name, "request", 1, S.me.id, new Date(), f.size)), hist:[Hx("create", S.me.id, new Date())]};
+    plans.push(p); notify(p, "create", S.me.id);
+    flash(t("created", {id: p.id})); go("plan", p.id);
+  }
+  if (e.target.id === "user-form") {
+    const name = document.getElementById("u-name").value.trim(), un = document.getElementById("u-user").value.trim();
+    const roles = [...document.querySelectorAll(".u-role:checked")].map(x => x.value);
+    if (!name || !un || !roles.length) return;
+    users.push({id: users.length + 1, name, username: un, roles, lang: document.getElementById("u-lang").value, tz: document.getElementById("u-tz").value, active:true});
+    flash(t("user_added", {n: name})); S.addUser = false; render();
+  }
+});
+render();
+</script>
