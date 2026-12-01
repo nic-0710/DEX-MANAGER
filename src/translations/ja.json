@@ -175,5 +175,6 @@
   "spec.choice.classification": "分類",
   "spec.choice.none": "なし",
   "spec.choice.with": "あり",
-  "spec.choice.without": "なし"
+  "spec.choice.without": "なし",
+  "ui.confirm_cancel": "この案件をキャンセルしますか?元に戻せません。"
 }

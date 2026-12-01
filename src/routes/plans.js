@@ -101,7 +101,7 @@ export function planRoutes(ctx) {
             ${acts.includes("accept") ? html`<div class="grid2"><label class="f">${t("ui.encoder")}${sel("encoder_id", encoders, p.encoder_id)}</label>
               <label class="f">${t("ui.checker")}${sel("checker_id", checkers, p.checker_id)}</label></div>` : ""}
             ${needComment ? html`<label class="f">${t("ui.comment")}<textarea name="comment" id="comment" maxlength="4000"></textarea><span class="hint">${t("ui.comment_hint")}</span></label>` : ""}
-            <div class="row">${acts.map(a => html`<button class="btn ${PRIMARY.has(a) ? "primary" : a === "cancel" ? "danger" : "warn"}" type="submit" name="action" value="${a}">${t("action." + a)}</button>`)}</div>`
+            <div class="row">${acts.map(a => html`<button class="btn ${PRIMARY.has(a) ? "primary" : a === "cancel" ? "danger" : "warn"}" type="submit" name="action" value="${a}" ${a === "cancel" ? html`data-confirm="${t("ui.confirm_cancel")}"` : ""}>${t("action." + a)}</button>`)}</div>`
           : html`<p class="muted">${t("ui.no_actions")}</p>`}
         </form>
         ${isAdmin(u) && !isClosed(p) && !["submitted", "returned"].includes(p.status) ? html`<form method="post" action="/plans/${p.id}/assign" class="panel">

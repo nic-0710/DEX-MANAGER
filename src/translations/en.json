@@ -174,5 +174,6 @@
   "spec.choice.classification": "Classification",
   "spec.choice.none": "None",
   "spec.choice.with": "With",
-  "spec.choice.without": "Without"
+  "spec.choice.without": "Without",
+  "ui.confirm_cancel": "Cancel this plan? It cannot be reopened."
 }
