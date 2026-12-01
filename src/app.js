@@ -8,6 +8,7 @@ import { notFoundPage, errorPage } from "./views/layout.js";
 import { notifyTransition, unreadMiddleware, notificationRoutes } from "./notify.js";
 import { setAfterTransition } from "./workflow.js";
 import { requestRoutes } from "./routes/requests.js";
+import { planRoutes } from "./routes/plans.js";
 
 const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
 
@@ -42,6 +43,7 @@ export function createApp({ db, storage, config = {} }) {
   app.use(authRoutes(ctx));
   app.use(notificationRoutes(ctx));
   app.use(requestRoutes(ctx));
+  app.use(planRoutes(ctx));
 
   app.use((req, res) => notFoundPage(req, res));
   // eslint-disable-next-line no-unused-vars
