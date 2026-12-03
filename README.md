@@ -38,3 +38,4 @@ npm test
 | `src/notify.js` | In-app notifications and optional email |
 | `src/translations/` | English and Japanese text (`ja.json` is a draft for the Japan team to confirm) |
 | `manage.js` | `create-admin`, `backup` |
+"# DEX-MANAGER" 
